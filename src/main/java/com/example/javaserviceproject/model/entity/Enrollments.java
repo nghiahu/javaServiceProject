@@ -41,8 +41,8 @@ public class Enrollments {
     private StatusEnrollment status = StatusEnrollment.ENROLLED;
     @Column(columnDefinition = "datetime")
     private LocalDateTime completed_date;
-    @Column(nullable = false, columnDefinition = "decimal(10,2) default(0.00) check(progress_percentage >= 0 AND progress_percentage <= 100)")
-    private Double progress_percentage;
+    @Column(nullable = false, columnDefinition = "decimal(10,2) check(progress_percentage >= 0 AND progress_percentage <= 100)")
+    private Double progress_percentage = 0.0;
 
     @OneToMany(mappedBy = "enrollment")
     @JsonIgnore

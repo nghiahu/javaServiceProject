@@ -1,5 +1,7 @@
 package com.example.javaserviceproject.security.jwt;
 
+import com.example.javaserviceproject.model.entity.Token;
+import com.example.javaserviceproject.repository.TokenRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,30 +22,38 @@ public class JWTAuthFilter extends OncePerRequestFilter {
     private JWTProvider jwtProvider;
     @Autowired
     UserDetailsService userDetailsService;
+    @Autowired
+    private TokenRepository tokenRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        String path = request.getRequestURI();
-        if (path.equals("/api/v1/auth/login") || path.equals("/api/v1/auth/register")) {
+        try {
+            String path = request.getRequestURI();
+            if (path.equals("/api/v1/auth/login") || path.equals("/api/v1/auth/register")) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+            String token = getTokenFromRequest(request);
+            if (token != null && jwtProvider.validateToken(token)) {
+                Token savedToken = tokenRepository.findByToken(token).orElse(null);
+                if (savedToken == null || savedToken.isRevoked() || savedToken.isExpired()) {
+                    throw new RuntimeException("Token đã bị thu hồi hoặc hết hạn");
+                }
+                String username = jwtProvider.getUsernameFromToken(token);
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                Authentication auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
             filterChain.doFilter(request, response);
-            return;
+        } catch (Exception ex) {
+            SecurityContextHolder.clearContext();
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"" + ex.getMessage() + "\"}");
         }
-
-        String token = getTokenFromRequest(request);
-        if (token != null && jwtProvider.validateToken(token)) {
-            String username = jwtProvider.getUsernameFromToken(token);
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-            Authentication auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(auth);
-        }
-
-        filterChain.doFilter(request, response);
     }
-
-
-
 
     private String getTokenFromRequest(HttpServletRequest request) {
         String authorization = request.getHeader("Authorization");

@@ -16,6 +16,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -45,6 +46,11 @@ public class SpringSecurity {
     }
 
     @Bean
+    public AuthenticationEntryPoint authenticationEntryPoint(){
+        return new JWTAuthenticationEntryPoint();
+    }
+
+    @Bean
     public SecurityFilterChain configure(HttpSecurity http, JWTAuthFilter jwtAuthFilter) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -66,9 +72,25 @@ public class SpringSecurity {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/courses/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/courses/*/status").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/courses/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "api/v1/courses/*/lessons").authenticated()
+
+                        .requestMatchers(HttpMethod.GET, "/api/v1/lessons/*").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/courses/*/lessons").hasAnyRole("TEACHER", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/lessons/**").hasAnyRole("TEACHER", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/lessons/**").hasAnyRole("ADMIN" , "TEACHER")
+
+                        .requestMatchers(HttpMethod.GET, "/api/v1/enrollments").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/enrollments").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/enrollments/*").hasRole("STUDENT")
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/notifications").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reports").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/courses/*/reviews").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/reviews/*").hasAnyRole("STUDENT", "ADMIN")
 
                         .anyRequest().authenticated()
                 )
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint()))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

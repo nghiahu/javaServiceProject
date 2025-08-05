@@ -1,6 +1,9 @@
 package com.example.javaserviceproject.service;
 
+import com.example.javaserviceproject.model.dto.request.ChangePasswordRequest;
 import com.example.javaserviceproject.model.dto.request.CreateAccountDTO;
+import com.example.javaserviceproject.model.dto.request.UpdateUserRequestDTO;
+import com.example.javaserviceproject.model.dto.response.StudentProgressDTO;
 import com.example.javaserviceproject.model.entity.Role;
 import com.example.javaserviceproject.model.entity.User;
 
@@ -14,4 +17,7 @@ public interface UserService {
     User updateUserRole(Integer id, Role role);
     User changeStatus(Integer id, Boolean isActive);
     void deleteUser(Integer id);
+    User updateUser(Integer targetUserId, String currentUsername, UpdateUserRequestDTO dto);
+    void changePassword(Integer userId, ChangePasswordRequest request, User requester);
+    List<StudentProgressDTO> getStudentProgress(Integer studentId);
 }

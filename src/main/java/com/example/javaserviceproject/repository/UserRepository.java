@@ -15,4 +15,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     List<User> findByRoleAndIsActive(Role role, Boolean isActive);
     List<User> findByRole(Role role);
     List<User> findByIsActive(Boolean isActive);
+    boolean existsByUsername(String username);
+    boolean existsByEmail(String email);
+    List<User> findUsersByIsActive(Boolean status);
 }

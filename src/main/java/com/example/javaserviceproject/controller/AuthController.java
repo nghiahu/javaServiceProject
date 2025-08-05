@@ -4,6 +4,7 @@ import com.example.javaserviceproject.model.dto.request.LoginRequestDTO;
 import com.example.javaserviceproject.model.dto.request.RegisterRequestDTO;
 import com.example.javaserviceproject.model.dto.response.ApiResponse;
 import com.example.javaserviceproject.model.dto.response.LoginResponse;
+import com.example.javaserviceproject.model.dto.response.ProfileResponse;
 import com.example.javaserviceproject.model.entity.User;
 import com.example.javaserviceproject.repository.UserRepository;
 import com.example.javaserviceproject.security.jwt.JWTProvider;
@@ -38,8 +39,9 @@ public class AuthController {
     private UserRepository userRepository;
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<User>> register(@Valid @RequestBody RegisterRequestDTO request) {
-        return new ResponseEntity<>(new ApiResponse<>(true, "reRegistration successful", authService.register(request), null, LocalDateTime.now()), HttpStatus.CREATED);
+    public ResponseEntity<ApiResponse<?>> register(@Valid @RequestBody RegisterRequestDTO request) {
+        authService.register(request);
+        return new ResponseEntity<>(new ApiResponse<>(true, "Registration successful", null, null, LocalDateTime.now()), HttpStatus.CREATED);
     }
 
     @PostMapping("/login")
@@ -50,28 +52,25 @@ public class AuthController {
     @PostMapping("/verify")
     public ResponseEntity<?> verifyToken(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
-
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing or invalid Authorization header");
         }
-
         String token = authHeader.substring(7);
-
         if (!jwtProvider.validateToken(token)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired token");
         }
-
         String username = jwtProvider.getUsernameFromToken(token);
         return ResponseEntity.ok(Map.of("username", username, "valid", true));
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<User>> getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    public ResponseEntity<ApiResponse<ProfileResponse>> getCurrentUser() {
+        return new ResponseEntity<>(new ApiResponse<>(true, "profile_user", authService.getProfile(), null, LocalDateTime.now()), HttpStatus.OK);
+    }
 
-        return new ResponseEntity<>(new ApiResponse<>(true, "profile_user", user, null, LocalDateTime.now()), HttpStatus.OK);
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<String>> logout(HttpServletRequest request) {
+        authService.logout(request);
+        return new ResponseEntity<>(new ApiResponse<>(true, "Logout", "Logout successful", null, LocalDateTime.now()), HttpStatus.OK);
     }
 }

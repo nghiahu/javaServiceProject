@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Data
@@ -27,6 +28,8 @@ public class Lessons {
     @Column(nullable = false)
     private int order_index;
     @Column(nullable = false)
+    private Boolean is_published = false;
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     @Column(nullable = false)
@@ -41,4 +44,7 @@ public class Lessons {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+    @OneToMany(mappedBy = "lesson")
+    private List<LessonProgress> progresses;
 }

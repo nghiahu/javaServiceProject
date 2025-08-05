@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
     @ManyToOne
     @JoinColumn(name = "enrollment_id")
     private Enrollments enrollment;
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "lesson_id")
     private Lessons lesson;
     @Column(name = "is_completed")

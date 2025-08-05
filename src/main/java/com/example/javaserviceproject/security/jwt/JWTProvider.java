@@ -34,15 +34,15 @@ public class JWTProvider {
             Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token);
             return true;
         }catch (ExpiredJwtException e){
-            log.error("JWT token expired!");
+            log.error("JWT đã hết hạn!");
         }catch (UnsupportedJwtException e){
-            log.error("JWT token unsupported!");
+                log.error("JWT token không được hỗ trợ!");
         }catch (MalformedJwtException e){
-            log.error("JWT token malformed!");
+            log.error("JWT token dị dạng!");
         }catch (SignatureException e){
-            log.error("JWT token signature error!");
+            log.error("JWT token lỗi chữ ký!");
         }catch (IllegalArgumentException e){
-            log.error("JWT token argument error!");
+            log.error("JWT token lỗi lập luận!");
         }
         return false;
     }
@@ -63,7 +63,7 @@ public class JWTProvider {
                         .compact();
             }
         } catch (Exception e) {
-            log.error("Cannot refresh token: {}", e.getMessage());
+            log.error("Không thể làm mới token: {}", e.getMessage());
         }
         return null;
     }

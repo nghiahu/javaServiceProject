@@ -15,7 +15,7 @@ public class Notifications {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer notification_id;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
     @Column(nullable = false, columnDefinition = "text")
@@ -27,11 +27,11 @@ public class Notifications {
     @Column(name = "is_read", nullable = false)
     private Boolean is_read = false;
     @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updated_at;
+    private LocalDateTime create_at;
 
     @PrePersist
     @PreUpdate
     protected void onUpdate() {
-        updated_at = LocalDateTime.now();
+        create_at = LocalDateTime.now();
     }
 }

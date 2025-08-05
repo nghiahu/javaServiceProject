@@ -1,20 +1,19 @@
 package com.example.javaserviceproject.controller;
 
+import com.example.javaserviceproject.model.dto.request.ChangePasswordRequest;
 import com.example.javaserviceproject.model.dto.request.CreateAccountDTO;
 import com.example.javaserviceproject.model.dto.request.UpdateRoleRequest;
+import com.example.javaserviceproject.model.dto.request.UpdateUserRequestDTO;
 import com.example.javaserviceproject.model.dto.response.ApiResponse;
 import com.example.javaserviceproject.model.entity.Role;
 import com.example.javaserviceproject.model.entity.User;
-import com.example.javaserviceproject.repository.UserRepository;
 import com.example.javaserviceproject.service.impl.UserServiceImpl;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -66,5 +65,24 @@ public class UserController {
     public ResponseEntity<ApiResponse<User>> deleteUser(@PathVariable Integer id) {
         userService.deleteUser(id);
         return new ResponseEntity<>(new ApiResponse<>(true, "Delete user successfully", null, null, LocalDateTime.now()), HttpStatus.NO_CONTENT);
+    }
+    @PutMapping("/{user_id}")
+    public ResponseEntity<ApiResponse<User>> updateUser(@PathVariable("user_id") Integer userId,
+                                                        @Valid @RequestBody UpdateUserRequestDTO dto) {
+        String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        User updatedUser = userService.updateUser(userId, currentUsername, dto);
+        return new ResponseEntity<>(new ApiResponse<>(true, "update-user", updatedUser, null, LocalDateTime.now()), HttpStatus.OK);
+    }
+    @PutMapping("/{userId}/password")
+    public ResponseEntity<ApiResponse<String>> changePassword(
+            @PathVariable Integer userId,
+            @RequestBody ChangePasswordRequest request) {
+
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User requester = userService.getByUsername(username);
+
+        userService.changePassword(userId, request, requester);
+
+        return new ResponseEntity<>(new ApiResponse<>(true, "change password successfully", null, null, LocalDateTime.now()), HttpStatus.OK);
     }
 }
